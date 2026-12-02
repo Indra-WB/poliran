@@ -26,7 +26,10 @@ class App extends BaseConfig
         parent::__construct();
 
         if (! is_cli() && isset($_SERVER['HTTP_HOST'])) {
-            $scheme = (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $isHttps = (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https')
+                || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
+            $scheme = $isHttps ? 'https' : 'http';
             $host   = $_SERVER['HTTP_HOST'];
             $script = $_SERVER['SCRIPT_NAME'] ?? '';
             $dir    = rtrim(str_replace('\\', '/', dirname($script)), '/');

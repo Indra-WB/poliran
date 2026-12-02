@@ -1,4 +1,4 @@
-# Sistem Informasi Job Fair — Polres Pasuruan (`poliran`)
+# Sistem Informasi Job Fair — Polres Pasuruan
 
 Aplikasi web resmi untuk memfasilitasi penyelenggaraan **Job Fair (Bursa Kerja)** di **Polres Pasuruan — Kepolisian Negara Republik Indonesia Daerah Jawa Timur**.
 
@@ -110,7 +110,7 @@ Dibangun menggunakan **CodeIgniter 4**, **MySQL**, dan **Bootstrap 5** dengan al
    - Atau melalui server bawaan CI4: `php spark serve`
    - Pada hosting produksi: arahkan **Document Root** domain ke folder `public/`, sesuaikan `app.baseURL`, `Cookie::$path = '/'`, dan ubah `CI_ENVIRONMENT = production`.
 
-> **Catatan Isolasi Session Lokal:** Konfigurasi cookie & session aplikasi ini menggunakan `poliran_session`, `poliran_csrf`, prefix `poliran_`, dan `path = '/poliran/'` sehingga aman dijalankan berdampingan dengan proyek CodeIgniter 4 lain di `localhost`.
+> **Catatan Isolasi Session Lokal:** Konfigurasi cookie & session aplikasi ini menggunakan `poliran_session`, `poliran_csrf`, dan prefix `poliran_` dengan `path = '/'` sehingga tetap terisolasi dari proyek CodeIgniter 4 lain di `localhost` sekaligus langsung berjalan di subdomain/domain produksi tanpa ubah path cookie.
 
 ---
 
