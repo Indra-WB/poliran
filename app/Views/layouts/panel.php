@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'Panel') ?> — <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?></title>
-    <link rel="icon" type="image/png" href="<?= base_url('logo.png') ?>">
-    <link rel="shortcut icon" type="image/png" href="<?= base_url('logo.png') ?>">
+    <link rel="icon" type="image/png" href="<?= base_url('favicon.png') ?>">
+    <link rel="shortcut icon" href="<?= base_url('favicon.ico') ?>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
@@ -32,7 +32,7 @@
     <!-- Sidebar Desktop -->
     <aside class="sidebar p-3 d-none d-lg-flex flex-column">
         <a href="<?= base_url('/') ?>" class="text-decoration-none text-white d-flex align-items-center gap-2 mb-3 pb-2 border-bottom border-secondary">
-            <img src="<?= base_url('logo-white.png') ?>" alt="Logo <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?>" style="height: 36px; width: auto;">
+            <img src="<?= base_url('logo-white.png') ?>" alt="Logo <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?>" style="height: 64px; width: auto;">
             <div>
                 <div class="fw-bold lh-1"><?= esc(strtoupper($pengaturan['nama_instansi'] ?? 'POLRES PASURUAN')) ?></div>
                 <small class="text-white-50" style="font-size: .72rem;">Panel <?= esc(ucfirst($role)) ?></small>

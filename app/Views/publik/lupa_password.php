@@ -7,8 +7,8 @@
             <div class="card rounded-4 border-0 shadow-sm">
                 <div class="card-body p-4 p-lg-5">
                     <div class="text-center mb-4">
-                        <img src="<?= base_url('logo.png') ?>" alt="Logo <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?>" class="mb-2"
-                            style="height: 56px; width: auto;">
+                        <img src="<?= base_url('logo-login.png') ?>" alt="Logo <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?>" class="img-fluid mb-3"
+                            style="max-height: 76px; width: auto;">
                         <h4 class="fw-bold mb-1">Lupa Kata Sandi</h4>
                         <p class="small text-muted mb-0">
                             <?php if (! $detectedRole): ?>

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title ?? 'Job Fair') ?> — <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?></title>
-    <link rel="icon" type="image/png" href="<?= base_url('logo.png') ?>">
-    <link rel="shortcut icon" type="image/png" href="<?= base_url('logo.png') ?>">
+    <link rel="icon" type="image/png" href="<?= base_url('favicon.png') ?>">
+    <link rel="shortcut icon" href="<?= base_url('favicon.ico') ?>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark navbar-blk shadow-sm sticky-top">
     <div class="container">
         <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="<?= base_url('/') ?>">
-            <img src="<?= base_url('logo-white.png') ?>" alt="Logo <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?>" style="height: 36px; width: auto;">
+            <img src="<?= base_url('logo-white.png') ?>" alt="Logo <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?>" style="height: 64px; width: auto;">
             <div>
                 <div class="lh-1"><?= esc(strtoupper($pengaturan['nama_instansi'] ?? 'POLRES PASURUAN')) ?></div>
                 <small class="fw-normal text-white-50" style="font-size: 0.7rem;">Portal Job Fair</small>
