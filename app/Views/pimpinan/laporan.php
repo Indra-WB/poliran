@@ -23,15 +23,22 @@
     </div>
     <div class="card-body">
         <?php
+            $wajibCheckinLap = empty($activeEvent) || ! array_key_exists('wajib_checkin', $activeEvent) || ! empty($activeEvent['wajib_checkin']);
             $persenHadir = ($stats['totalPendaftar'] ?? 0) > 0 ? round(($stats['totalHadir'] / $stats['totalPendaftar']) * 100, 1) : 0;
             $persenSerap = ($stats['totalKuota'] ?? 0) > 0 ? round(($stats['totalDiterima'] / $stats['totalKuota']) * 100, 1) : 0;
         ?>
         <div class="row g-2 g-md-3 text-center">
             <div class="col-6 col-md-3">
                 <div class="border rounded-3 p-2 p-md-3 h-100 d-flex flex-column justify-content-between align-items-center">
-                    <div class="small text-muted">Pendaftar vs Hadir</div>
-                    <h4 class="fw-bold my-1"><?= number_format($stats['totalPendaftar'] ?? 0) ?> / <?= number_format($stats['totalHadir'] ?? 0) ?></h4>
-                    <span class="badge bg-primary-subtle text-primary">Kehadiran: <?= $persenHadir ?>%</span>
+                    <?php if ($wajibCheckinLap): ?>
+                        <div class="small text-muted">Pendaftar vs Hadir</div>
+                        <h4 class="fw-bold my-1"><?= number_format($stats['totalPendaftar'] ?? 0) ?> / <?= number_format($stats['totalHadir'] ?? 0) ?></h4>
+                        <span class="badge bg-primary-subtle text-primary">Kehadiran: <?= $persenHadir ?>%</span>
+                    <?php else: ?>
+                        <div class="small text-muted">Total Pendaftar Event</div>
+                        <h4 class="fw-bold my-1"><?= number_format($stats['totalPendaftar'] ?? 0) ?> <small class="fs-6">Orang</small></h4>
+                        <span class="badge bg-primary-subtle text-primary">Mode Tanpa Check-in</span>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="col-6 col-md-3">

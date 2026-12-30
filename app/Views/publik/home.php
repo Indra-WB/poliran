@@ -165,28 +165,54 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="card h-100 rounded-4 card-hover text-center p-3">
-                    <div class="card-body">
-                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
-                            style="width:52px;height:52px;font-weight:700;">3</div>
-                        <h6 class="fw-bold">Check-in di Meja Registrasi</h6>
-                        <p class="small text-muted mb-0">Datang ke lokasi acara <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?> pada hari-H, tunjukkan QR kartu Anda
-                            kepada petugas untuk aktivasi kehadiran.</p>
+            <?php $wajibCheckinHome = empty($activeEvent) || ! array_key_exists('wajib_checkin', $activeEvent) || ! empty($activeEvent['wajib_checkin']); ?>
+            <?php if ($wajibCheckinHome): ?>
+                <div class="col-md-3">
+                    <div class="card h-100 rounded-4 card-hover text-center p-3">
+                        <div class="card-body">
+                            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                                style="width:52px;height:52px;font-weight:700;">3</div>
+                            <h6 class="fw-bold">Check-in di Meja Registrasi</h6>
+                            <p class="small text-muted mb-0">Datang ke lokasi acara <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?> pada hari-H, tunjukkan QR kartu Anda
+                                kepada petugas untuk aktivasi kehadiran.</p>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card h-100 rounded-4 card-hover text-center p-3">
-                    <div class="card-body">
-                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
-                            style="width:52px;height:52px;font-weight:700;">4</div>
-                        <h6 class="fw-bold">Scan QR Booth & Pilih Jabatan</h6>
-                        <p class="small text-muted mb-0">Scan poster QR di booth perusahaan dengan HP Anda, pilih 1
-                            posisi yang diminati, dan pantau hasil seleksi.</p>
+                <div class="col-md-3">
+                    <div class="card h-100 rounded-4 card-hover text-center p-3">
+                        <div class="card-body">
+                            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                                style="width:52px;height:52px;font-weight:700;">4</div>
+                            <h6 class="fw-bold">Scan QR Booth & Pilih Jabatan</h6>
+                            <p class="small text-muted mb-0">Scan poster QR di booth perusahaan dengan HP Anda, pilih 1
+                                posisi yang diminati, dan pantau hasil seleksi.</p>
+                        </div>
                     </div>
                 </div>
-            </div>
+            <?php else: ?>
+                <div class="col-md-3">
+                    <div class="card h-100 rounded-4 card-hover text-center p-3">
+                        <div class="card-body">
+                            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                                style="width:52px;height:52px;font-weight:700;">3</div>
+                            <h6 class="fw-bold">Pilih Lowongan Kerja</h6>
+                            <p class="small text-muted mb-0">Telusuri daftar perusahaan &amp; formasi jabatan yang tersedia
+                                sesuai pendidikan dan keahlian Anda.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100 rounded-4 card-hover text-center p-3">
+                        <div class="card-body">
+                            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                                style="width:52px;height:52px;font-weight:700;">4</div>
+                            <h6 class="fw-bold">Kirim Lamaran &amp; Pantau Seleksi</h6>
+                            <p class="small text-muted mb-0">Klik Lamar pada posisi pilihan Anda (maks. 1 jabatan per
+                                perusahaan) dan pantau status seleksi langsung dari dashboard.</p>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </section>

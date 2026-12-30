@@ -27,6 +27,7 @@
 <?php
     $role = session()->get('role');
     $uri  = uri_string();
+    $wajibCheckinNav = empty($activeEvent) || ! array_key_exists('wajib_checkin', $activeEvent) || ! empty($activeEvent['wajib_checkin']);
 ?>
 <div class="d-flex">
     <!-- Sidebar Desktop -->
@@ -50,7 +51,9 @@
                 <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'admin/perusahaan') ? 'active' : '' ?>" href="<?= base_url('admin/perusahaan') ?>"><i class="bi bi-buildings"></i> Perusahaan & Booth</a></li>
                 <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'admin/lowongan') ? 'active' : '' ?>" href="<?= base_url('admin/lowongan') ?>"><i class="bi bi-journal-text"></i> Semua Lowongan</a></li>
                 <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'admin/pencaker') ? 'active' : '' ?>" href="<?= base_url('admin/pencaker') ?>"><i class="bi bi-people"></i> Data Pencari Kerja</a></li>
-                <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'petugas') ? 'active' : '' ?>" href="<?= base_url('petugas') ?>"><i class="bi bi-qr-code-scan"></i> Scanner Check-in</a></li>
+                <?php if ($wajibCheckinNav): ?>
+                    <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'petugas') ? 'active' : '' ?>" href="<?= base_url('petugas') ?>"><i class="bi bi-qr-code-scan"></i> Scanner Check-in</a></li>
+                <?php endif; ?>
                 <div class="sidebar-heading">Evaluasi & Sistem</div>
                 <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'admin/penempatan') || str_starts_with($uri, 'pimpinan/penempatan') ? 'active' : '' ?>" href="<?= base_url('pimpinan/penempatan') ?>"><i class="bi bi-award"></i> Rekap Penempatan</a></li>
                 <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'admin/laporan') || str_starts_with($uri, 'pimpinan/laporan') ? 'active' : '' ?>" href="<?= base_url('pimpinan/laporan') ?>"><i class="bi bi-file-earmark-bar-graph"></i> Laporan & Cetak PDF</a></li>
@@ -70,6 +73,9 @@
                 <div class="sidebar-heading">Menu Pencari Kerja</div>
                 <li class="nav-item"><a class="nav-link <?= $uri === 'pencaker' ? 'active' : '' ?>" href="<?= base_url('pencaker') ?>"><i class="bi bi-house-door"></i> Dashboard & Kartu QR</a></li>
                 <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'pencaker/profil') ? 'active' : '' ?>" href="<?= base_url('pencaker/profil') ?>"><i class="bi bi-person-vcard"></i> Profil, Foto & Berkas</a></li>
+                <?php if (! $wajibCheckinNav): ?>
+                    <li class="nav-item"><a class="nav-link" href="<?= base_url('lowongan') ?>"><i class="bi bi-search"></i> Pilih &amp; Lamar Lowongan</a></li>
+                <?php endif; ?>
                 <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'pencaker/scan-booth') ? 'active' : '' ?>" href="<?= base_url('pencaker/scan-booth') ?>"><i class="bi bi-qr-code-scan"></i> Scan QR Booth (Lamar)</a></li>
                 <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'pencaker/lamaran') ? 'active' : '' ?>" href="<?= base_url('pencaker/lamaran') ?>"><i class="bi bi-send-check"></i> Riwayat & Status Lamaran</a></li>
                 <li class="nav-item"><a class="nav-link <?= str_starts_with($uri, 'pencaker/survei') ? 'active' : '' ?>" href="<?= base_url('pencaker/survei') ?>"><i class="bi bi-chat-heart"></i> Isi Survei Kepuasan</a></li>
@@ -134,7 +140,9 @@
                             <li><a class="dropdown-item" href="<?= base_url('admin/perusahaan') ?>">Perusahaan & Booth</a></li>
                             <li><a class="dropdown-item" href="<?= base_url('admin/lowongan') ?>">Semua Lowongan</a></li>
                             <li><a class="dropdown-item" href="<?= base_url('admin/pencaker') ?>">Data Pencari Kerja</a></li>
-                            <li><a class="dropdown-item" href="<?= base_url('petugas') ?>">Scanner Check-in</a></li>
+                            <?php if ($wajibCheckinNav): ?>
+                                <li><a class="dropdown-item" href="<?= base_url('petugas') ?>">Scanner Check-in</a></li>
+                            <?php endif; ?>
                             <li><a class="dropdown-item" href="<?= base_url('pimpinan/penempatan') ?>">Rekap Penempatan</a></li>
                             <li><a class="dropdown-item" href="<?= base_url('pimpinan/laporan') ?>">Laporan & Cetak PDF</a></li>
                             <li><a class="dropdown-item" href="<?= base_url('admin/survei') ?>">Kuesioner Survei</a></li>

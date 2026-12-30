@@ -14,6 +14,7 @@
                     </div>
                 </div>
 
+                <?php $wajibCheckin = ! array_key_exists('wajib_checkin', $ep) || ! empty($ep['wajib_checkin']); ?>
                 <?php if (!$kepesertaan): ?>
                     <div class="alert alert-danger">
                         <i class="bi bi-x-circle-fill me-1"></i> <strong>Belum Terdaftar di Event!</strong> Anda belum
@@ -21,7 +22,7 @@
                         <div class="mt-2"><a href="<?= base_url('pencaker') ?>" class="btn btn-sm btn-danger">Daftar Event
                                 Sekarang</a></div>
                     </div>
-                <?php elseif (empty($kepesertaan['checkin_at'])): ?>
+                <?php elseif ($wajibCheckin && empty($kepesertaan['checkin_at'])): ?>
                     <div class="alert alert-warning border-warning">
                         <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Wajib Check-in Terlebih
                             Dahulu!</strong><br>
@@ -45,7 +46,12 @@
                     </div>
                 <?php else: ?>
                     <div class="alert alert-success small mb-3">
-                        <i class="bi bi-check-circle-fill me-1"></i> Status kehadiran Anda <strong>SUDAH CHECK-IN</strong>.
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        <?php if ($wajibCheckin): ?>
+                            Status kehadiran Anda <strong>SUDAH CHECK-IN</strong>.
+                        <?php else: ?>
+                            Anda sudah terdaftar pada event ini.
+                        <?php endif; ?>
                         Silakan pilih <strong>1 lowongan jabatan</strong> yang ingin Anda lamar di
                         <strong><?= esc($ep['nama_perusahaan']) ?></strong>. Link berkas gabungan PDF Anda akan otomatis
                         dilampirkan ke HRD.

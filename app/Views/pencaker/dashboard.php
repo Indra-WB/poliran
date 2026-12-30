@@ -80,19 +80,25 @@
                         </form>
                     <?php endif; ?>
                 <?php else: ?>
+                    <?php $wajibCheckin = empty($activeEvent) || ! array_key_exists('wajib_checkin', $activeEvent) || ! empty($activeEvent['wajib_checkin']); ?>
                     <div class="row g-3 bg-light rounded-3 p-3 mb-3">
                         <div class="col-sm-6">
                             <small class="text-muted d-block">Nomor Registrasi</small>
                             <span class="fw-bold fs-5 text-primary"><?= esc($kepesertaan['no_registrasi']) ?></span>
                         </div>
                         <div class="col-sm-6">
-                            <small class="text-muted d-block">Status Kehadiran (Check-in)</small>
-                            <?php if ($kepesertaan['checkin_at']): ?>
-                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> SUDAH CHECK-IN
-                                    (<?= esc(date('H:i', strtotime($kepesertaan['checkin_at']))) ?>)</span>
+                            <?php if ($wajibCheckin): ?>
+                                <small class="text-muted d-block">Status Kehadiran (Check-in)</small>
+                                <?php if ($kepesertaan['checkin_at']): ?>
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> SUDAH CHECK-IN
+                                        (<?= esc(date('H:i', strtotime($kepesertaan['checkin_at']))) ?>)</span>
+                                <?php else: ?>
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i> BELUM
+                                        CHECK-IN DI LOKASI</span>
+                                <?php endif; ?>
                             <?php else: ?>
-                                <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i> BELUM
-                                    CHECK-IN DI LOKASI</span>
+                                <small class="text-muted d-block">Status Kepesertaan</small>
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> TERDAFTAR &amp; SIAP MELAMAR</span>
                             <?php endif; ?>
                         </div>
                         <?php if (!empty($activeEvent['sesi_aktif']) && !empty($kepesertaan['nama_sesi'])): ?>
@@ -106,12 +112,21 @@
                     </div>
 
                     <div class="d-flex flex-wrap gap-2">
-                        <a href="<?= base_url('pencaker/kartu-qr') ?>" target="_blank" class="btn btn-danger fw-semibold">
-                            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download Kartu Peserta (PDF)
-                        </a>
-                        <a href="<?= base_url('pencaker/scan-booth') ?>" class="btn btn-primary fw-semibold">
-                            <i class="bi bi-qr-code-scan me-1"></i> Scan QR Booth (Lamar Kerja)
-                        </a>
+                        <?php if (! $wajibCheckin): ?>
+                            <a href="<?= base_url('lowongan') ?>" class="btn btn-primary fw-semibold">
+                                <i class="bi bi-search me-1"></i> Pilih &amp; Lamar Lowongan
+                            </a>
+                            <a href="<?= base_url('pencaker/kartu-qr') ?>" target="_blank" class="btn btn-outline-danger fw-semibold">
+                                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download Kartu Peserta (PDF)
+                            </a>
+                        <?php else: ?>
+                            <a href="<?= base_url('pencaker/kartu-qr') ?>" target="_blank" class="btn btn-danger fw-semibold">
+                                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download Kartu Peserta (PDF)
+                            </a>
+                            <a href="<?= base_url('pencaker/scan-booth') ?>" class="btn btn-primary fw-semibold">
+                                <i class="bi bi-qr-code-scan me-1"></i> Scan QR Booth (Lamar Kerja)
+                            </a>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Opsi Pindah Sesi selama belum check-in -->
@@ -177,9 +192,12 @@
     </div>
 
     <div class="col-lg-5">
+        <?php $wajibCheckinCard = empty($activeEvent) || ! array_key_exists('wajib_checkin', $activeEvent) || ! empty($activeEvent['wajib_checkin']); ?>
         <?php if ($kepesertaan && $qrSvg): ?>
             <div class="card stat-card text-center p-4">
-                <span class="badge bg-dark align-self-center mb-2">KARTU QR CHECK-IN MEJA REGISTRASI</span>
+                <span class="badge bg-dark align-self-center mb-2">
+                    <?= $wajibCheckinCard ? 'KARTU QR CHECK-IN MEJA REGISTRASI' : 'KARTU PESERTA EVENT' ?>
+                </span>
                 <div class="mx-auto my-2 p-2 bg-white border rounded-3" style="max-width: 220px;">
                     <img src="<?= $qrSvg ?>" alt="QR Code Peserta" class="img-fluid">
                 </div>
@@ -187,10 +205,16 @@
                 <div class="text-muted small mb-1">NIK: <?= esc($pencaker['nik']) ?></div>
                 <code class="d-block mb-3"><?= esc($kepesertaan['qr_token']) ?></code>
                 <div class="alert alert-info small mb-0 text-start">
-                    <i class="bi bi-info-circle-fill me-1"></i> Tunjukkan QR Code ini kepada <strong>Petugas Meja
-                        Registrasi</strong> saat tiba di lokasi acara <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?> agar status Anda menjadi
-                    <strong>Check-in</strong> dan bisa melamar di booth perusahaan. Pastikan Anda sudah melengkapi Biodata,
-                    Pas Foto & Link Berkas Lamaran untuk melamar kerja.
+                    <?php if ($wajibCheckinCard): ?>
+                        <i class="bi bi-info-circle-fill me-1"></i> Tunjukkan QR Code ini kepada <strong>Petugas Meja
+                            Registrasi</strong> saat tiba di lokasi acara <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?> agar status Anda menjadi
+                        <strong>Check-in</strong> dan bisa melamar di booth perusahaan. Pastikan Anda sudah melengkapi Biodata,
+                        Pas Foto & Link Berkas Lamaran untuk melamar kerja.
+                    <?php else: ?>
+                        <i class="bi bi-info-circle-fill me-1"></i> Anda sudah terdaftar sebagai peserta event. Silakan langsung
+                        membuka halaman <a href="<?= base_url('lowongan') ?>" class="fw-semibold">Daftar Lowongan</a> untuk
+                        memilih dan mengirim lamaran ke perusahaan tujuan (maksimal <strong>1 lowongan per perusahaan</strong>).
+                    <?php endif; ?>
                 </div>
             </div>
         <?php endif; ?>

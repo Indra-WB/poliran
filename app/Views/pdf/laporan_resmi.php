@@ -88,18 +88,23 @@
         <div>Tanggal Pelaksanaan: <?= $event ? esc(date('d F Y', strtotime($event['tanggal']))) : '-' ?></div>
     </div>
 
+    <?php $wajibCheckinPdf = empty($event) || ! array_key_exists('wajib_checkin', $event) || ! empty($event['wajib_checkin']); ?>
     <h4>A. Ringkasan Eksekutif</h4>
     <table class="tbl">
         <tr>
-            <th style="width:25%;">Total Pendaftar Online</th>
-            <th style="width:25%;">Total Hadir (Check-in)</th>
-            <th style="width:25%;">Perusahaan & Kuota Lowongan</th>
-            <th style="width:25%;">Lamaran & Diterima Kerja</th>
+            <th style="width:<?= $wajibCheckinPdf ? '25%' : '33.3%' ?>;">Total Pendaftar Online</th>
+            <?php if ($wajibCheckinPdf): ?>
+                <th style="width:25%;">Total Hadir (Check-in)</th>
+            <?php endif; ?>
+            <th style="width:<?= $wajibCheckinPdf ? '25%' : '33.3%' ?>;">Perusahaan & Kuota Lowongan</th>
+            <th style="width:<?= $wajibCheckinPdf ? '25%' : '33.4%' ?>;">Lamaran & Diterima Kerja</th>
         </tr>
         <tr>
             <td style="text-align:center;"><strong><?= number_format($stats['totalPendaftar'] ?? 0) ?></strong> Orang
             </td>
-            <td style="text-align:center;"><strong><?= number_format($stats['totalHadir'] ?? 0) ?></strong> Orang</td>
+            <?php if ($wajibCheckinPdf): ?>
+                <td style="text-align:center;"><strong><?= number_format($stats['totalHadir'] ?? 0) ?></strong> Orang</td>
+            <?php endif; ?>
             <td style="text-align:center;"><strong><?= number_format($stats['totalPerusahaan'] ?? 0) ?></strong>
                 Perusahaan (Kuota: <strong><?= number_format($stats['totalKuota'] ?? 0) ?></strong>)</td>
             <td style="text-align:center;"><strong><?= number_format($stats['totalLamaran'] ?? 0) ?></strong> Lamaran /
@@ -140,7 +145,7 @@
         </tbody>
     </table>
 
-    <h4>C. Rekapitulasi Kehadiran per Sesi Kedatangan</h4>
+    <h4>C. <?= $wajibCheckinPdf ? 'Rekapitulasi Kehadiran per Sesi Kedatangan' : 'Rekapitulasi Pendaftar per Sesi Kedatangan' ?></h4>
     <table class="tbl">
         <thead>
             <tr>
@@ -148,7 +153,9 @@
                 <th>Jam Sesi</th>
                 <th>Kuota Sesi</th>
                 <th>Peserta Terdaftar</th>
-                <th>Peserta Hadir (Check-in)</th>
+                <?php if ($wajibCheckinPdf): ?>
+                    <th>Peserta Hadir (Check-in)</th>
+                <?php endif; ?>
             </tr>
         </thead>
         <tbody>
@@ -160,7 +167,9 @@
                         WIB</td>
                     <td style="text-align:center;"><?= (int) $s['kuota'] ?></td>
                     <td style="text-align:center;"><?= (int) $s['terdaftar'] ?></td>
-                    <td style="text-align:center;"><strong><?= (int) $s['hadir'] ?></strong></td>
+                    <?php if ($wajibCheckinPdf): ?>
+                        <td style="text-align:center;"><strong><?= (int) $s['hadir'] ?></strong></td>
+                    <?php endif; ?>
                 </tr>
             <?php endforeach; ?>
         </tbody>

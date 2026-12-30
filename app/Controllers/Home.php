@@ -120,9 +120,10 @@ class Home extends BaseController
     public function detailLowongan(int $id)
     {
         $low = $this->db->table('lowongan l')
-            ->select('l.*, p.nama AS nama_perusahaan, p.logo, p.bidang_usaha, p.alamat, p.website, p.deskripsi AS deskripsi_perusahaan, ep.no_booth, ep.event_id')
+            ->select('l.*, p.nama AS nama_perusahaan, p.logo, p.bidang_usaha, p.alamat, p.website, p.deskripsi AS deskripsi_perusahaan, ep.no_booth, ep.event_id, ep.qr_token, e.nama AS nama_event, e.lamaran_dibuka, e.wajib_checkin')
             ->join('event_perusahaan ep', 'ep.id = l.event_perusahaan_id')
             ->join('perusahaan p', 'p.id = ep.perusahaan_id')
+            ->join('events e', 'e.id = ep.event_id')
             ->where('l.id', $id)
             ->get()
             ->getRowArray();
@@ -131,9 +132,41 @@ class Home extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Lowongan tidak ditemukan.');
         }
 
+        $pencaker        = null;
+        $kepesertaan     = null;
+        $existingLamaran = null;
+
+        if (session()->get('logged_in') && session()->get('role') === 'pencaker') {
+            $pencaker = $this->db->table('pencaker')
+                ->where('user_id', (int) session()->get('user_id'))
+                ->get()
+                ->getRowArray();
+
+            if ($pencaker) {
+                $kepesertaan = $this->db->table('event_peserta')
+                    ->where('event_id', $low['event_id'])
+                    ->where('pencaker_id', $pencaker['id'])
+                    ->get()
+                    ->getRowArray();
+
+                if ($kepesertaan) {
+                    $existingLamaran = $this->db->table('lamaran l')
+                        ->select('l.*, low.jabatan')
+                        ->join('lowongan low', 'low.id = l.lowongan_id')
+                        ->where('l.event_peserta_id', $kepesertaan['id'])
+                        ->where('l.event_perusahaan_id', $low['event_perusahaan_id'])
+                        ->get()
+                        ->getRowArray();
+                }
+            }
+        }
+
         return $this->renderView('publik/detail_lowongan', [
-            'title' => $low['jabatan'] . ' - ' . $low['nama_perusahaan'],
-            'low'   => $low,
+            'title'           => $low['jabatan'] . ' - ' . $low['nama_perusahaan'],
+            'low'             => $low,
+            'pencaker'        => $pencaker,
+            'kepesertaan'     => $kepesertaan,
+            'existingLamaran' => $existingLamaran,
         ]);
     }
 

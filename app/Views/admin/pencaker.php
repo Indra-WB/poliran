@@ -50,12 +50,17 @@
                                 <?php endif; ?>
                             </td>
                             <td>
+                                <?php $wajibCheckinPck = empty($activeEvent) || ! array_key_exists('wajib_checkin', $activeEvent) || ! empty($activeEvent['wajib_checkin']); ?>
                                 <?php if ($p['no_registrasi']): ?>
                                     <div class="fw-semibold"><?= esc($p['no_registrasi']) ?> (<?= esc($p['nama_sesi'] ?: 'Bebas') ?>)</div>
-                                    <?php if ($p['checkin_at']): ?>
-                                        <span class="badge bg-success">Hadir Check-in</span>
+                                    <?php if ($wajibCheckinPck): ?>
+                                        <?php if ($p['checkin_at']): ?>
+                                            <span class="badge bg-success">Hadir Check-in</span>
+                                        <?php else: ?>
+                                            <span class="badge bg-secondary">Belum Check-in</span>
+                                        <?php endif; ?>
                                     <?php else: ?>
-                                        <span class="badge bg-secondary">Belum Check-in</span>
+                                        <span class="badge bg-success">Terdaftar Event</span>
                                     <?php endif; ?>
                                 <?php else: ?>
                                     <span class="text-muted">Belum Daftar Event</span>

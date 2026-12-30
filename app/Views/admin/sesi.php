@@ -100,7 +100,10 @@
                                 <th class="text-center">Kuota Maks</th>
                                 <th class="text-center">Terdaftar</th>
                                 <th class="text-center">Sisa Kuota</th>
-                                <th class="text-center">Hadir</th>
+                                <?php $wajibCheckinSesi = empty($activeEvent) || ! array_key_exists('wajib_checkin', $activeEvent) || ! empty($activeEvent['wajib_checkin']); ?>
+                                <?php if ($wajibCheckinSesi): ?>
+                                    <th class="text-center">Hadir</th>
+                                <?php endif; ?>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -114,7 +117,9 @@
                                     <td class="text-center fw-semibold"><?= number_format($s['kuota']) ?></td>
                                     <td class="text-center"><?= number_format($s['terisi']) ?></td>
                                     <td class="text-center fw-bold <?= $sisa > 0 ? 'text-success' : 'text-danger' ?>"><?= number_format($sisa) ?></td>
-                                    <td class="text-center text-primary fw-bold"><?= number_format($s['hadir']) ?></td>
+                                    <?php if ($wajibCheckinSesi): ?>
+                                        <td class="text-center text-primary fw-bold"><?= number_format($s['hadir']) ?></td>
+                                    <?php endif; ?>
                                     <td>
                                         <button type="button" class="btn btn-sm btn-outline-primary" onclick='editSesi(<?= json_encode($s) ?>)'><i class="bi bi-pencil"></i></button>
                                         <form method="post" action="<?= base_url('admin/sesi/hapus/' . $s['id']) ?>" class="d-inline" onsubmit="return confirm('Hapus sesi ini?')">
@@ -145,7 +150,9 @@
                         <th>No. Reg</th>
                         <th>Nama Peserta & NIK</th>
                         <th>Sesi Saat Ini</th>
-                        <th>Status Check-in</th>
+                        <?php if ($wajibCheckinSesi): ?>
+                            <th>Status Check-in</th>
+                        <?php endif; ?>
                         <th>Ubah Sesi Kedatangan</th>
                     </tr>
                 </thead>
@@ -158,13 +165,15 @@
                                 <span class="text-muted"><?= esc($ps['nik']) ?> &bull; <?= esc($ps['hp']) ?></span>
                             </td>
                             <td><span class="badge bg-info text-dark"><?= esc($ps['nama_sesi'] ?: 'Belum Pilih Sesi') ?></span></td>
-                            <td>
-                                <?php if ($ps['checkin_at']): ?>
-                                    <span class="badge bg-success">Hadir (<?= esc(date('H:i', strtotime($ps['checkin_at']))) ?>)</span>
-                                <?php else: ?>
-                                    <span class="badge bg-secondary">Belum Check-in</span>
-                                <?php endif; ?>
-                            </td>
+                            <?php if ($wajibCheckinSesi): ?>
+                                <td>
+                                    <?php if ($ps['checkin_at']): ?>
+                                        <span class="badge bg-success">Hadir (<?= esc(date('H:i', strtotime($ps['checkin_at']))) ?>)</span>
+                                    <?php else: ?>
+                                        <span class="badge bg-secondary">Belum Check-in</span>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endif; ?>
                             <td>
                                 <form method="post" action="<?= base_url('admin/sesi/pindah-peserta') ?>" class="d-flex gap-1">
                                     <?= csrf_field() ?>

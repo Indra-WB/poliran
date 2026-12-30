@@ -364,12 +364,7 @@ class Panel extends BaseController
             'created_at'  => $now,
         ]);
 
-        $notifVia = (string) $this->request->getPost('notif_via');
-        if ($notifVia === 'wa') {
-            return redirect()->back()->with('success', 'Status pelamar berhasil diperbarui dan halaman notifikasi WhatsApp telah dibuka.');
-        }
-
-        // Queue email notification to applicant
+        // Queue email notification to applicant (sent alongside WhatsApp notification)
         $jadwalHtml = '';
         if ($statusBaru === 'PanggilTes' && $jadwalTes) {
             $jadwalHtml = "<p><strong>Jadwal Tes / Interview:</strong> " . date('d M Y H:i', strtotime($jadwalTes)) . " WIB<br>
@@ -386,7 +381,7 @@ class Panel extends BaseController
              <p>Silakan login ke dashboard Job Fair " . esc($this->pengaturan['nama_instansi'] ?? 'Polres Pasuruan') . " untuk melihat detail lengkapnya.</p>"
         );
 
-        return redirect()->back()->with('success', 'Status pelamar diperbarui dan notifikasi email telah dimasukkan ke antrean kirim.');
+        return redirect()->back()->with('success', 'Status pelamar diperbarui, notifikasi email telah dimasukkan ke antrean kirim, dan halaman notifikasi WhatsApp telah dibuka.');
     }
 
     public function updateStatusMassal()
@@ -427,10 +422,13 @@ class Panel extends BaseController
                 continue;
             }
 
+            $jadwalFinal = $jadwalTes ? date('Y-m-d H:i:s', strtotime($jadwalTes)) : $row['jadwal_tes'];
+            $lokasiFinal = $lokasiTes ?: $row['lokasi_tes'];
+
             $this->db->table('lamaran')->where('id', $lamaranId)->update([
                 'status'     => $statusBaru,
-                'jadwal_tes' => $jadwalTes ? date('Y-m-d H:i:s', strtotime($jadwalTes)) : $row['jadwal_tes'],
-                'lokasi_tes' => $lokasiTes ?: $row['lokasi_tes'],
+                'jadwal_tes' => $jadwalFinal,
+                'lokasi_tes' => $lokasiFinal,
                 'catatan'    => $catatan ?: $row['catatan'],
                 'updated_at' => $now,
             ]);
@@ -444,12 +442,20 @@ class Panel extends BaseController
                 'created_at'  => $now,
             ]);
 
+            $jadwalHtml = '';
+            if ($statusBaru === 'PanggilTes' && ! empty($jadwalFinal)) {
+                $jadwalHtml = "<p><strong>Jadwal Tes / Interview:</strong> " . date('d M Y H:i', strtotime($jadwalFinal)) . " WIB<br>
+                               <strong>Lokasi Tes:</strong> " . esc($lokasiFinal ?: $p['alamat']) . "</p>";
+            }
+
             JmfService::queueEmail(
                 $row['email_pelamar'],
                 "Update Status Lamaran: {$row['jabatan']} - {$p['nama']}",
                 "<h3>Halo, {$row['nama_pelamar']}</h3>
                  <p>Status lamaran Anda untuk posisi <strong>{$row['jabatan']}</strong> di <strong>{$p['nama']}</strong> telah diperbarui menjadi: <strong>{$statusBaru}</strong>.</p>
-                 <p><strong>Catatan HRD:</strong> " . esc($catatan ?: '-') . "</p>"
+                 {$jadwalHtml}
+                 <p><strong>Catatan HRD:</strong> " . esc($catatan ?: '-') . "</p>
+                 <p>Silakan login ke dashboard Job Fair " . esc($this->pengaturan['nama_instansi'] ?? 'Polres Pasuruan') . " untuk melihat detail lengkapnya.</p>"
             );
             $updated++;
         }

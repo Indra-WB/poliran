@@ -71,7 +71,11 @@
                         </div>
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="lamaran_dibuka" value="1" id="ev_lamar" checked>
-                            <label class="form-check-label small" for="ev_lamar">Lamaran Booth Dibuka</label>
+                            <label class="form-check-label small" for="ev_lamar">Lamaran Dibuka</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="wajib_checkin" value="1" id="ev_checkin" checked>
+                            <label class="form-check-label small" for="ev_checkin">Wajib Check-in Sebelum Melamar</label>
                         </div>
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="sesi_aktif" value="1" id="ev_sesi" checked>
@@ -114,6 +118,11 @@
                                         <span class="badge <?= $ev['sesi_aktif'] ? 'bg-info text-dark' : 'bg-secondary' ?>">
                                             <?= $ev['sesi_aktif'] ? 'Aktif (' . $ev['aturan_luar_sesi'] . ')' : 'Nonaktif' ?>
                                         </span>
+                                        <div class="mt-1">
+                                            <span class="badge <?= ! empty($ev['wajib_checkin']) ? 'bg-primary-subtle text-primary' : 'bg-warning-subtle text-dark' ?>">
+                                                <?= ! empty($ev['wajib_checkin']) ? 'Wajib Check-in' : 'Tanpa Check-in' ?>
+                                            </span>
+                                        </div>
                                     </td>
                                     <td><?= esc($ev['batas_seleksi'] ?: '-') ?></td>
                                     <td>
@@ -150,6 +159,7 @@
         $('#ev_aturan').val(ev.aturan_luar_sesi);
         $('#ev_daftar').prop('checked', ev.pendaftaran_dibuka == 1);
         $('#ev_lamar').prop('checked', ev.lamaran_dibuka == 1);
+        $('#ev_checkin').prop('checked', ev.wajib_checkin == 1);
         $('#ev_sesi').prop('checked', ev.sesi_aktif == 1);
     }
 </script>

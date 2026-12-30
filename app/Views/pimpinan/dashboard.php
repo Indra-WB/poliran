@@ -18,39 +18,42 @@
 </div>
 
 <!-- Kartu Ringkasan Utama -->
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-2">
+<?php $wajibCheckinPimp = empty($activeEvent) || ! array_key_exists('wajib_checkin', $activeEvent) || ! empty($activeEvent['wajib_checkin']); ?>
+<div class="row g-3 mb-4 <?= $wajibCheckinPimp ? '' : 'row-cols-2 row-cols-md-3 row-cols-lg-5' ?>">
+    <div class="<?= $wajibCheckinPimp ? 'col-6 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-3">
             <div class="small text-muted">Pendaftar</div>
             <h3 class="fw-bold text-primary mb-0" id="stPendaftar"><?= number_format($stats['totalPendaftar'] ?? 0) ?>
             </h3>
         </div>
     </div>
-    <div class="col-6 col-lg-2">
-        <div class="card stat-card p-3">
-            <div class="small text-muted">Hadir (Check-in)</div>
-            <h3 class="fw-bold text-success mb-0" id="stHadir"><?= number_format($stats['totalHadir'] ?? 0) ?></h3>
+    <?php if ($wajibCheckinPimp): ?>
+        <div class="col-6 col-lg-2">
+            <div class="card stat-card p-3">
+                <div class="small text-muted">Hadir (Check-in)</div>
+                <h3 class="fw-bold text-success mb-0" id="stHadir"><?= number_format($stats['totalHadir'] ?? 0) ?></h3>
+            </div>
         </div>
-    </div>
-    <div class="col-6 col-lg-2">
+    <?php endif; ?>
+    <div class="<?= $wajibCheckinPimp ? 'col-6 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-3">
             <div class="small text-muted">Perusahaan</div>
             <h3 class="fw-bold mb-0" id="stPerusahaan"><?= number_format($stats['totalPerusahaan'] ?? 0) ?></h3>
         </div>
     </div>
-    <div class="col-6 col-lg-2">
+    <div class="<?= $wajibCheckinPimp ? 'col-6 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-3">
             <div class="small text-muted">Kuota Lowongan</div>
             <h3 class="fw-bold text-warning mb-0" id="stKuota"><?= number_format($stats['totalKuota'] ?? 0) ?></h3>
         </div>
     </div>
-    <div class="col-6 col-lg-2">
+    <div class="<?= $wajibCheckinPimp ? 'col-6 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-3">
             <div class="small text-muted">Lamaran Masuk</div>
             <h3 class="fw-bold text-info mb-0" id="stLamaran"><?= number_format($stats['totalLamaran'] ?? 0) ?></h3>
         </div>
     </div>
-    <div class="col-6 col-lg-2">
+    <div class="<?= $wajibCheckinPimp ? 'col-6 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-3 bg-success text-white">
             <div class="small text-white-50">Diterima Kerja</div>
             <h3 class="fw-bold mb-0" id="stDiterima"><?= number_format($stats['totalDiterima'] ?? 0) ?></h3>
@@ -62,7 +65,7 @@
     <div class="col-lg-4">
         <div class="card stat-card h-100">
             <div class="card-header bg-white py-3">
-                <h6 class="fw-bold mb-0">Grafik Terdaftar vs Hadir per Sesi Kedatangan</h6>
+                <h6 class="fw-bold mb-0"><?= $wajibCheckinPimp ? 'Grafik Terdaftar vs Hadir per Sesi Kedatangan' : 'Grafik Pendaftar per Sesi Kedatangan' ?></h6>
             </div>
             <div class="card-body d-flex align-items-center">
                 <div class="w-100" style="position: relative; height: 220px;">
@@ -169,14 +172,19 @@
     const sesiData = <?= json_encode($stats['perSesi'] ?? []) ?>;
     const pendData = <?= json_encode($stats['demoPendidikan'] ?? []) ?>;
 
+    const wajibCheckin = <?= $wajibCheckinPimp ? 'true' : 'false' ?>;
+    const sesiDatasets = [
+        { label: 'Terdaftar', data: sesiData.map(s => s.terdaftar), backgroundColor: '#3b82f6' }
+    ];
+    if (wajibCheckin) {
+        sesiDatasets.push({ label: 'Hadir (Check-in)', data: sesiData.map(s => s.hadir), backgroundColor: '#16a34a' });
+    }
+
     const chartSesi = new Chart(document.getElementById('chartSesi'), {
         type: 'bar',
         data: {
             labels: sesiData.map(s => s.nama),
-            datasets: [
-                { label: 'Terdaftar', data: sesiData.map(s => s.terdaftar), backgroundColor: '#3b82f6' },
-                { label: 'Hadir (Check-in)', data: sesiData.map(s => s.hadir), backgroundColor: '#16a34a' }
-            ]
+            datasets: sesiDatasets
         },
         options: {
             responsive: true,

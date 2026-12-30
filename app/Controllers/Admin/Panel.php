@@ -97,6 +97,7 @@ class Panel extends BaseController
             'deskripsi'          => trim((string) $this->request->getPost('deskripsi')),
             'pendaftaran_dibuka' => $this->request->getPost('pendaftaran_dibuka') ? 1 : 0,
             'lamaran_dibuka'     => $this->request->getPost('lamaran_dibuka') ? 1 : 0,
+            'wajib_checkin'      => $this->request->getPost('wajib_checkin') ? 1 : 0,
             'batas_seleksi'      => (string) $this->request->getPost('batas_seleksi') ?: null,
             'sesi_aktif'         => $this->request->getPost('sesi_aktif') ? 1 : 0,
             'aturan_luar_sesi'   => (string) $this->request->getPost('aturan_luar_sesi') === 'tolak' ? 'tolak' : 'peringatan',
@@ -534,6 +535,7 @@ class Panel extends BaseController
             $col++;
         }
 
+        $wajibCheckin = empty($event) || ! array_key_exists('wajib_checkin', $event) || ! empty($event['wajib_checkin']);
         $rowNum = 4;
         foreach ($rows as $idx => $r) {
             $dom = ! empty($r['kota_luar'])
@@ -543,7 +545,7 @@ class Panel extends BaseController
                     : '-');
 
             $statusHadir = ! empty($r['no_registrasi'])
-                ? (! empty($r['checkin_at']) ? 'Hadir Check-in' : 'Belum Check-in')
+                ? ($wajibCheckin ? (! empty($r['checkin_at']) ? 'Hadir Check-in' : 'Belum Check-in') : 'Terdaftar Event')
                 : 'Belum Daftar Event';
 
             $sheet->setCellValue('A' . $rowNum, $idx + 1);

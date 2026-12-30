@@ -315,18 +315,27 @@ class Panel extends BaseController
             ? "<p><strong>Sesi Kedatangan:</strong> {$sesiInfo['nama']} ({$sesiInfo['tanggal']} pukul " . substr($sesiInfo['jam_mulai'], 0, 5) . " - " . substr($sesiInfo['jam_selesai'], 0, 5) . " WIB)</p>"
             : "";
 
+        $wajibCheckin = ! array_key_exists('wajib_checkin', $event) || ! empty($event['wajib_checkin']);
+        $instruksiEmail = $wajibCheckin
+            ? "<p>Silakan unduh Kartu Peserta ber-QR di dashboard akun Anda dan tunjukkan kepada petugas registrasi saat hadir di lokasi acara " . esc($this->pengaturan['nama_instansi'] ?? 'Polres Pasuruan') . ".</p>"
+            : "<p>Anda sudah dapat langsung memilih lowongan kerja dan mengirimkan lamaran melalui portal " . esc($this->pengaturan['nama_instansi'] ?? 'Polres Pasuruan') . ".</p>";
+
         JmfService::queueEmail(
             session()->get('email'),
             "Bukti Registrasi {$event['nama']} - {$noReg}",
             "<h3>Halo, {$p['nama']}</h3>
              <p>Anda telah terdaftar sebagai peserta <strong>{$event['nama']}</strong>.</p>
              <p><strong>Nomor Registrasi:</strong> {$noReg}<br>
-             <strong>Kode QR Check-in:</strong> {$qrToken}</p>
+             <strong>Kode QR:</strong> {$qrToken}</p>
              {$sesiText}
-             <p>Silakan unduh Kartu Peserta ber-QR di dashboard akun Anda dan tunjukkan kepada petugas registrasi saat hadir di lokasi acara " . esc($this->pengaturan['nama_instansi'] ?? 'Polres Pasuruan') . ".</p>"
+             {$instruksiEmail}"
         );
 
-        return redirect()->to('/pencaker')->with('success', 'Berhasil terdaftar pada event! Kartu Peserta ber-QR Anda sudah siap diunduh.');
+        $msgSukses = $wajibCheckin
+            ? 'Berhasil terdaftar pada event! Kartu Peserta ber-QR Anda sudah siap diunduh.'
+            : 'Berhasil terdaftar pada event! Anda kini dapat langsung memilih dan melamar lowongan yang tersedia.';
+
+        return redirect()->to('/pencaker')->with('success', $msgSukses);
     }
 
     public function pindahSesi()
@@ -435,7 +444,7 @@ class Panel extends BaseController
         $event = $this->activeEvent;
 
         $ep = $this->db->table('event_perusahaan ep')
-            ->select('ep.*, p.nama AS nama_perusahaan, p.bidang_usaha, p.alamat, p.deskripsi, e.nama AS nama_event, e.lamaran_dibuka')
+            ->select('ep.*, p.nama AS nama_perusahaan, p.bidang_usaha, p.alamat, p.deskripsi, e.nama AS nama_event, e.lamaran_dibuka, e.wajib_checkin')
             ->join('perusahaan p', 'p.id = ep.perusahaan_id')
             ->join('users u', 'u.id = p.user_id')
             ->join('events e', 'e.id = ep.event_id')
@@ -486,7 +495,7 @@ class Panel extends BaseController
     {
         $p = $this->getPencaker();
         $ep = $this->db->table('event_perusahaan ep')
-            ->select('ep.*, p.nama AS nama_perusahaan, e.lamaran_dibuka')
+            ->select('ep.*, p.nama AS nama_perusahaan, e.lamaran_dibuka, e.wajib_checkin')
             ->join('perusahaan p', 'p.id = ep.perusahaan_id')
             ->join('users u', 'u.id = p.user_id')
             ->join('events e', 'e.id = ep.event_id')
@@ -513,7 +522,8 @@ class Panel extends BaseController
             return redirect()->to('/pencaker')->with('error', 'Anda belum terdaftar pada event ini.');
         }
 
-        if (empty($kepesertaan['checkin_at'])) {
+        $wajibCheckin = ! array_key_exists('wajib_checkin', $ep) || ! empty($ep['wajib_checkin']);
+        if ($wajibCheckin && empty($kepesertaan['checkin_at'])) {
             return redirect()->back()->with('error', 'Anda belum melakukan Check-in kehadiran di Meja Registrasi. Silakan tunjukkan Kartu QR Anda kepada petugas meja depan terlebih dahulu.');
         }
 
@@ -564,6 +574,86 @@ class Panel extends BaseController
         $this->db->transComplete();
 
         return redirect()->to('/pencaker/lamaran')->with('success', 'Lamaran Anda untuk posisi "' . $low['jabatan'] . '" di ' . $ep['nama_perusahaan'] . ' berhasil dikirim!');
+    }
+
+    public function submitLamarLowongan(int $lowonganId)
+    {
+        $p = $this->getPencaker();
+
+        $low = $this->db->table('lowongan l')
+            ->select('l.*, ep.id AS ep_id, ep.event_id, ep.no_booth, p.nama AS nama_perusahaan, e.lamaran_dibuka, e.wajib_checkin')
+            ->join('event_perusahaan ep', 'ep.id = l.event_perusahaan_id')
+            ->join('perusahaan p', 'p.id = ep.perusahaan_id')
+            ->join('users u', 'u.id = p.user_id')
+            ->join('events e', 'e.id = ep.event_id')
+            ->where('l.id', $lowonganId)
+            ->where('l.is_active', 1)
+            ->where('u.is_active', 1)
+            ->get()
+            ->getRowArray();
+
+        if (!$low) {
+            return redirect()->to('/lowongan')->with('error', 'Lowongan tidak ditemukan atau sudah tidak aktif.');
+        }
+
+        if (empty($low['lamaran_dibuka'])) {
+            return redirect()->back()->with('error', 'Pengiriman lamaran sedang ditutup oleh panitia.');
+        }
+
+        $wajibCheckin = ! array_key_exists('wajib_checkin', $low) || ! empty($low['wajib_checkin']);
+        if ($wajibCheckin) {
+            return redirect()->back()->with('error', 'Event ini mewajibkan Check-in dan pemindaian QR Booth di lokasi acara untuk melamar.');
+        }
+
+        if (empty($p['profil_lengkap']) || empty($p['link_berkas'])) {
+            return redirect()->to('/pencaker/profil')->with('error', 'Silakan lengkapi profil dan Link Berkas Gabungan PDF Anda terlebih dahulu sebelum melamar.');
+        }
+
+        $kepesertaan = $this->db->table('event_peserta')
+            ->where('event_id', $low['event_id'])
+            ->where('pencaker_id', $p['id'])
+            ->get()
+            ->getRowArray();
+
+        if (!$kepesertaan) {
+            return redirect()->to('/pencaker')->with('error', 'Anda belum terdaftar pada event ini. Silakan klik Daftar Event terlebih dahulu.');
+        }
+
+        // Enforce 1 vacancy per company rule
+        $already = $this->db->table('lamaran')
+            ->where('event_peserta_id', $kepesertaan['id'])
+            ->where('event_perusahaan_id', $low['ep_id'])
+            ->countAllResults();
+
+        if ($already > 0) {
+            return redirect()->back()->with('error', 'Anda sudah melamar pada perusahaan ini. Setiap peserta dibatasi maksimal 1 lowongan per perusahaan.');
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $this->db->transStart();
+
+        $this->db->table('lamaran')->insert([
+            'event_peserta_id'    => $kepesertaan['id'],
+            'lowongan_id'         => $low['id'],
+            'event_perusahaan_id' => $low['ep_id'],
+            'status'              => 'Dikirim',
+            'created_at'          => $now,
+            'updated_at'          => $now,
+        ]);
+        $lamaranId = $this->db->insertID();
+
+        $this->db->table('lamaran_log')->insert([
+            'lamaran_id'  => $lamaranId,
+            'status_lama' => null,
+            'status_baru' => 'Dikirim',
+            'catatan'     => 'Melamar langsung secara online melalui halaman lowongan',
+            'user_id'     => session()->get('user_id'),
+            'created_at'  => $now,
+        ]);
+
+        $this->db->transComplete();
+
+        return redirect()->to('/pencaker/lamaran')->with('success', 'Lamaran Anda untuk posisi "' . $low['jabatan'] . '" di ' . $low['nama_perusahaan'] . ' berhasil dikirim!');
     }
 
     public function lamaran()

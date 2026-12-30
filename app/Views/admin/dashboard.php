@@ -1,38 +1,41 @@
 <?= $this->extend('layouts/panel') ?>
 
 <?= $this->section('content') ?>
-<div class="row g-2 g-md-3 mb-4">
-    <div class="col-4 col-lg-2">
+<?php $wajibCheckin = empty($activeEvent) || ! array_key_exists('wajib_checkin', $activeEvent) || ! empty($activeEvent['wajib_checkin']); ?>
+<div class="row g-2 g-md-3 mb-4 <?= $wajibCheckin ? '' : 'row-cols-2 row-cols-md-3 row-cols-lg-5' ?>">
+    <div class="<?= $wajibCheckin ? 'col-4 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-2 p-md-3 h-100 justify-content-between">
             <div class="small text-muted">Booth Perusahaan</div>
             <h3 class="fw-bold text-primary mb-0"><?= number_format($stats['perusahaan']) ?></h3>
         </div>
     </div>
-    <div class="col-4 col-lg-2">
+    <div class="<?= $wajibCheckin ? 'col-4 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-2 p-md-3 h-100 justify-content-between">
             <div class="small text-muted">Akun Pencaker</div>
             <h3 class="fw-bold mb-0"><?= number_format($stats['pencaker']) ?></h3>
         </div>
     </div>
-    <div class="col-4 col-lg-2">
+    <div class="<?= $wajibCheckin ? 'col-4 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-2 p-md-3 h-100 justify-content-between">
             <div class="small text-muted">Peserta Event</div>
             <h3 class="fw-bold text-info mb-0"><?= number_format($stats['peserta']) ?></h3>
         </div>
     </div>
-    <div class="col-4 col-lg-2">
-        <div class="card stat-card p-2 p-md-3 h-100 justify-content-between">
-            <div class="small text-muted">Hadir Check-in</div>
-            <h3 class="fw-bold text-success mb-0"><?= number_format($stats['hadir']) ?></h3>
+    <?php if ($wajibCheckin): ?>
+        <div class="col-4 col-lg-2">
+            <div class="card stat-card p-2 p-md-3 h-100 justify-content-between">
+                <div class="small text-muted">Hadir Check-in</div>
+                <h3 class="fw-bold text-success mb-0"><?= number_format($stats['hadir']) ?></h3>
+            </div>
         </div>
-    </div>
-    <div class="col-4 col-lg-2">
+    <?php endif; ?>
+    <div class="<?= $wajibCheckin ? 'col-4 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-2 p-md-3 h-100 justify-content-between">
             <div class="small text-muted">Lamaran Masuk</div>
             <h3 class="fw-bold text-warning mb-0"><?= number_format($stats['lamaran']) ?></h3>
         </div>
     </div>
-    <div class="col-4 col-lg-2">
+    <div class="<?= $wajibCheckin ? 'col-4 col-lg-2' : 'col' ?>">
         <div class="card stat-card p-2 p-md-3 h-100 justify-content-between bg-success text-white">
             <div class="small text-white-50">Diterima Kerja</div>
             <h3 class="fw-bold mb-0"><?= number_format($stats['diterima']) ?></h3>
@@ -68,13 +71,15 @@
                         <small class="d-block text-muted">Buat akun HRD & cetak poster QR</small>
                     </a>
                 </div>
-                <div class="col-sm-6 col-md-4">
-                    <a href="<?= base_url('petugas') ?>" class="btn btn-outline-success w-100 text-start p-3">
-                        <i class="bi bi-qr-code-scan fs-4 d-block mb-1"></i>
-                        <strong>Scanner Check-in</strong>
-                        <small class="d-block text-muted">Meja registrasi kehadiran peserta</small>
-                    </a>
-                </div>
+                <?php if ($wajibCheckin): ?>
+                    <div class="col-sm-6 col-md-4">
+                        <a href="<?= base_url('petugas') ?>" class="btn btn-outline-success w-100 text-start p-3">
+                            <i class="bi bi-qr-code-scan fs-4 d-block mb-1"></i>
+                            <strong>Scanner Check-in</strong>
+                            <small class="d-block text-muted">Meja registrasi kehadiran peserta</small>
+                        </a>
+                    </div>
+                <?php endif; ?>
                 <div class="col-sm-6 col-md-4">
                     <a href="<?= base_url('pimpinan') ?>" class="btn btn-outline-info w-100 text-start p-3">
                         <i class="bi bi-broadcast fs-4 d-block mb-1"></i>

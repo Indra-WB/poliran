@@ -125,8 +125,14 @@
             <span style="font-size: 11px; color: #475569;">Kode Booth: <?= esc($ep['qr_token']) ?></span>
         </div>
 
+        <?php $wajibCheckinPoster = empty($event) || ! array_key_exists('wajib_checkin', $event) || ! empty($event['wajib_checkin']); ?>
         <div style="font-size: 12px; background: #fef3c7; padding: 8px; border-radius: 6px; margin-bottom: 10px;">
-            <strong>Syarat Melamar:</strong> Pastikan Anda sudah melakukan <strong>Check-in di Meja Registrasi</strong>.
+            <strong>Syarat Melamar:</strong>
+            <?php if ($wajibCheckinPoster): ?>
+                Pastikan Anda sudah melakukan <strong>Check-in di Meja Registrasi</strong>.
+            <?php else: ?>
+                Pastikan Anda sudah <strong>Mendaftar Event</strong> di portal.
+            <?php endif; ?>
             Maksimal <strong>1 lowongan jabatan per perusahaan</strong>. Pastikan Anda sudah melengkapi Biodata, Pas
             Foto & Link Berkas Lamaran.
         </div>

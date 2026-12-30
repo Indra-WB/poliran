@@ -41,6 +41,7 @@ $routes->group('pencaker', ['filter' => 'auth:pencaker'], static function ($rout
     $routes->post('event/pindah-sesi', 'Pencaker\Panel::pindahSesi');
     $routes->get('kartu-qr', 'Pencaker\Panel::kartuQr');
     $routes->get('lamaran', 'Pencaker\Panel::lamaran');
+    $routes->post('lamar-lowongan/(:num)', 'Pencaker\Panel::submitLamarLowongan/$1');
     $routes->get('scan-booth', 'Pencaker\Panel::scanBooth');
     $routes->get('survei', 'Pencaker\Panel::survei');
     $routes->post('survei', 'Pencaker\Panel::saveSurvei');

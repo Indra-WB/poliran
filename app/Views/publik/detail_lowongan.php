@@ -61,22 +61,73 @@
         </div>
 
         <div class="col-lg-4">
+            <?php $wajibCheckin = ! array_key_exists('wajib_checkin', $low) || ! empty($low['wajib_checkin']); ?>
             <div class="card rounded-4 border-0 shadow-sm mb-3">
                 <div class="card-body p-4">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-qr-code-scan text-primary me-1"></i> Cara Melamar Lowongan Ini</h6>
-                    <p class="small text-muted mb-3">
-                        Sesuai prosedur Job Fair <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?>, pengiriman lamaran dilakukan <strong>langsung di lokasi acara pada hari-H</strong> dengan memindai QR Code yang terpasang di <strong>Booth <?= esc($low['no_booth']) ?> (<?= esc($low['nama_perusahaan']) ?>)</strong> setelah Anda melakukan Check-in di Meja Registrasi.
-                    </p>
-                    <div class="alert alert-warning small mb-3">
-                        <i class="bi bi-info-circle-fill me-1"></i> Setiap pencari kerja dapat melamar <strong>maksimal 1 posisi jabatan per perusahaan</strong>.
-                    </div>
-                    <?php if (session()->get('role') === 'pencaker'): ?>
-                        <a href="<?= base_url('pencaker/scan-booth') ?>" class="btn btn-primary w-100 fw-semibold">
-                            <i class="bi bi-camera me-1"></i> Buka Pemindai QR Booth
-                        </a>
-                    <?php elseif (! session()->get('logged_in')): ?>
-                        <a href="<?= base_url('daftar') ?>" class="btn btn-warning w-100 fw-bold mb-2">Daftar Sebagai Peserta</a>
-                        <a href="<?= base_url('login') ?>" class="btn btn-outline-primary w-100">Sudah Punya Akun? Masuk</a>
+                    <?php if (! $wajibCheckin): ?>
+                        <h6 class="fw-bold mb-2"><i class="bi bi-send-check text-primary me-1"></i> Lamar Lowongan Ini</h6>
+                        <p class="small text-muted mb-3">
+                            Anda dapat langsung mengirimkan lamaran untuk posisi ini secara online setelah melengkapi profil, link berkas PDF, dan mendaftar pada event aktif.
+                        </p>
+                        <div class="alert alert-warning small mb-3">
+                            <i class="bi bi-info-circle-fill me-1"></i> Setiap pencari kerja dapat melamar <strong>maksimal 1 posisi jabatan per perusahaan</strong>.
+                        </div>
+
+                        <?php if (session()->get('role') === 'pencaker'): ?>
+                            <?php if (empty($low['lamaran_dibuka'])): ?>
+                                <div class="alert alert-secondary small mb-0">
+                                    <i class="bi bi-lock-fill me-1"></i> Pengiriman lamaran saat ini sedang ditutup oleh panitia.
+                                </div>
+                            <?php elseif (empty($pencaker['profil_lengkap']) || empty($pencaker['link_berkas'])): ?>
+                                <div class="alert alert-warning small mb-2">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Profil atau Link Berkas PDF Anda belum lengkap.
+                                </div>
+                                <a href="<?= base_url('pencaker/profil') ?>" class="btn btn-warning w-100 fw-bold">
+                                    <i class="bi bi-person-vcard me-1"></i> Lengkapi Profil & Berkas PDF
+                                </a>
+                            <?php elseif (! $kepesertaan): ?>
+                                <div class="alert alert-info small mb-2">
+                                    <i class="bi bi-calendar-plus me-1"></i> Anda wajib mendaftar pada event <strong><?= esc($low['nama_event']) ?></strong> terlebih dahulu sebelum mengirim lamaran.
+                                </div>
+                                <a href="<?= base_url('pencaker') ?>" class="btn btn-primary w-100 fw-bold">
+                                    <i class="bi bi-check2-square me-1"></i> Daftar Event Sekarang
+                                </a>
+                            <?php elseif ($existingLamaran): ?>
+                                <div class="alert alert-success small mb-2">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Anda sudah melamar di perusahaan ini pada posisi <strong><?= esc($existingLamaran['jabatan']) ?></strong> (Status: <span class="badge bg-primary"><?= esc($existingLamaran['status']) ?></span>).
+                                </div>
+                                <a href="<?= base_url('pencaker/lamaran') ?>" class="btn btn-outline-primary w-100 btn-sm fw-semibold">
+                                    Lihat Riwayat Lamaran Saya
+                                </a>
+                            <?php else: ?>
+                                <form method="post" action="<?= base_url('pencaker/lamar-lowongan/' . $low['id']) ?>">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold"
+                                        onclick="return confirm('Kirim lamaran untuk posisi <?= esc($low['jabatan'], 'js') ?> di <?= esc($low['nama_perusahaan'], 'js') ?>? Ingat: Anda hanya bisa melamar maksimal 1 lowongan per perusahaan.')">
+                                        <i class="bi bi-send-check-fill me-1"></i> Kirim Lamaran Sekarang
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                        <?php elseif (! session()->get('logged_in')): ?>
+                            <a href="<?= base_url('daftar') ?>" class="btn btn-warning w-100 fw-bold mb-2">Daftar Sebagai Peserta</a>
+                            <a href="<?= base_url('login') ?>" class="btn btn-outline-primary w-100">Sudah Punya Akun? Masuk</a>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <h6 class="fw-bold mb-2"><i class="bi bi-qr-code-scan text-primary me-1"></i> Cara Melamar Lowongan Ini</h6>
+                        <p class="small text-muted mb-3">
+                            Sesuai prosedur Job Fair <?= esc($pengaturan['nama_instansi'] ?? 'Polres Pasuruan') ?>, pengiriman lamaran dilakukan <strong>langsung di lokasi acara pada hari-H</strong> dengan memindai QR Code yang terpasang di <strong>Booth <?= esc($low['no_booth']) ?> (<?= esc($low['nama_perusahaan']) ?>)</strong> setelah Anda melakukan Check-in di Meja Registrasi.
+                        </p>
+                        <div class="alert alert-warning small mb-3">
+                            <i class="bi bi-info-circle-fill me-1"></i> Setiap pencari kerja dapat melamar <strong>maksimal 1 posisi jabatan per perusahaan</strong>.
+                        </div>
+                        <?php if (session()->get('role') === 'pencaker'): ?>
+                            <a href="<?= base_url('pencaker/scan-booth') ?>" class="btn btn-primary w-100 fw-semibold">
+                                <i class="bi bi-camera me-1"></i> Buka Pemindai QR Booth
+                            </a>
+                        <?php elseif (! session()->get('logged_in')): ?>
+                            <a href="<?= base_url('daftar') ?>" class="btn btn-warning w-100 fw-bold mb-2">Daftar Sebagai Peserta</a>
+                            <a href="<?= base_url('login') ?>" class="btn btn-outline-primary w-100">Sudah Punya Akun? Masuk</a>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
             </div>

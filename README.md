@@ -1,8 +1,11 @@
-# Sistem Informasi Job Fair — Polres Pasuruan
+# Sistem Informasi Job Fair — Polres Pasuruan (`POLIRAN`)
 
-Aplikasi web resmi untuk memfasilitasi penyelenggaraan **Job Fair (Bursa Kerja)** di **Polres Pasuruan — Kepolisian Negara Republik Indonesia Daerah Jawa Timur**.
+Aplikasi web resmi untuk memfasilitasi penyelenggaraan **Job Fair (Bursa Kerja)** di **Polres Pasuruan — Kepolisian Negara Republik Indonesia Daerah Jawa Timur**, dalam sinergitas bersama **UPT BLK Pasuruan Prov. Jatim.**
 
-Dibangun menggunakan **CodeIgniter 4**, **MySQL**, dan **Bootstrap 5** dengan alur *paperless* berbasis pemindaian **QR Code** mulai dari check-in kehadiran di meja registrasi hingga pengiriman lamaran kerja langsung di booth perusahaan.
+- **URL Produksi:** `https://poliran.uptblkpasuruan.com/`
+- **URL Lokal (XAMPP):** `http://localhost/poliran/`
+
+Dibangun menggunakan **CodeIgniter 4**, **MySQL**, dan **Bootstrap 5** dengan alur *paperless* yang fleksibel — mendukung mode **Wajib Check-in + Scan QR Booth di Lokasi** maupun mode **Tanpa Check-in (Lamar Langsung Online)** yang dapat diatur per event oleh Admin.
 
 ---
 
@@ -14,27 +17,30 @@ Dibangun menggunakan **CodeIgniter 4**, **MySQL**, dan **Bootstrap 5** dengan al
 - **Hemat Penyimpanan Hosting:**
   - Satu-satunya file yang diunggah ke server hanya **Pas Foto** (JPG/PNG maks. 1 MB, otomatis diperkecil).
   - Seluruh dokumen lamaran (**CV, Ijazah Terakhir, Sertifikat Pelatihan, KTP, dll.**) digabung menjadi **1 file PDF** oleh peserta dan diisikan melalui **1 input Link Google Drive**.
-- **Sesi Kedatangan & Kartu QR (PDF):** Memilih sesi kedatangan yang kuotanya masih tersedia, dapat pindah sesi sebelum check-in, dan mengunduh **Kartu Peserta ber-QR Code (PDF)** dengan nomor registrasi berformat `POL<Tahun>-xxxx`.
-- **Scan QR Booth & Lamar (*Paperless*):** Memindai poster QR Code di booth perusahaan menggunakan kamera HP, memilih maksimal 1 formasi jabatan per perusahaan, dan memantau riwayat status seleksi serta jadwal panggilan tes.
+- **Pendaftaran Event, Sesi Kedatangan & Kartu QR (PDF):** Setelah profil & link PDF lengkap, peserta wajib mendaftar pada event aktif (memilih sesi kedatangan jika aktif) dan mendapatkan **Kartu Peserta ber-QR Code (PDF)** dengan nomor registrasi berformat `POL<Tahun>-xxxx`.
+- **Alur Melamar Fleksibel (Maks. 1 Lowongan per Perusahaan):**
+  - **Mode Wajib Check-in (`wajib_checkin = 1`):** Check-in di Meja Registrasi menggunakan Kartu QR → Scan QR Poster Booth perusahaan → pilih 1 jabatan & kirim lamaran.
+  - **Mode Tanpa Check-in (`wajib_checkin = 0`):** Setelah mendaftar event, peserta dapat langsung memilih lowongan dan mengklik **Kirim Lamaran Sekarang** pada halaman **Detail Lowongan** (maupun via QR Booth) tanpa perlu check-in di lokasi.
 
-### 2. Pengaturan Sesi Kedatangan (Opsional / Anti-Penumpukan)
-- Admin dapat **mengaktifkan atau menonaktifkan** fitur pembagian sesi kedatangan per event.
-- Kuota pendaftar per sesi diatur oleh Admin dan dijaga dengan transaksi database (`SELECT ... FOR UPDATE`) agar kuota tidak terlampaui.
-- Aturan fleksibel saat petugas memindai peserta yang hadir di luar jam sesinya: **tampilkan peringatan saja** atau **tolak check-in**.
-- Tersedia fitur **Bagi Otomatis** untuk menyebar peserta tanpa sesi ke sesi yang masih kosong.
+### 2. Pengaturan Event, Check-in & Sesi Kedatangan (Opsional)
+- **Saklar Wajib Check-in per Event (`wajib_checkin`):** Admin dapat mengaktifkan atau menonaktifkan kewajiban check-in di menu **Kelola Event**. Ketika dinonaktifkan, seluruh menu, kartu, grafik, dan kolom metrik check-in di dashboard/laporan/PDF otomatis disembunyikan.
+- **Pengaturan Sesi Kedatangan (Opsional / Anti-Penumpukan):** Admin dapat mengaktifkan/menonaktifkan pembagian sesi per event, mengatur kuota aman transaksi (`SELECT ... FOR UPDATE`), menentukan aturan luar sesi (*peringatan* / *tolak*), dan menjalankan **Bagi Otomatis**.
 
 ### 3. Perusahaan Peserta (Exhibitor / HRD)
 - Akun dibuatkan oleh Admin Panitia (1 akun per perusahaan) dan dilengkapi fitur **Lupa Kata Sandi** mandiri (verifikasi Nomor Booth & Nomor HP HRD).
 - Mengelola profil perusahaan, logo, formasi lowongan kerja, kuota kebutuhan, serta penanda **Lowongan Ramah Disabilitas**.
-- Mencetak **Poster QR Booth (PDF)** siap tempel di meja booth.
-- Menyaring pelamar, membuka link PDF berkas gabungan pelamar, mengubah status seleksi (**Lolos Berkas, Panggil Tes/Interview + Jadwal & Lokasi, Diterima, Ditolak**) secara satuan maupun massal, mengirim notifikasi via **Email** atau **WhatsApp**, serta mengunduh data pelamar & rekap penempatan ke **Excel (.xlsx)**.
+- Mencetak **Poster QR Booth (PDF)** siap tempel di meja booth (syarat melamar pada poster otomatis menyesuaikan mode `wajib_checkin`).
+- **Seleksi Pelamar & Notifikasi Terpadu:**
+  - Menyaring pelamar, membuka link PDF berkas gabungan, mengubah status seleksi (**Lolos Berkas, Panggil Tes/Interview + Jadwal & Lokasi, Diterima, Ditolak**).
+  - **Detail Pelamar (Satuan):** 1 tombol **Simpan Status & Kirim Notifikasi ke Email & WhatsApp** yang menyimpan status & catatan HRD, memasukkan notifikasi ke antrean Email, sekaligus membuka halaman WhatsApp (`wa.me`) dengan isi pesan & catatan yang sama.
+  - **Aksi Massal:** Memperbarui banyak pelamar sekaligus dan memasukkan notifikasi ke antrean Email (otomatis menyertakan **Jadwal Tes & Lokasi Tes** saat status `PanggilTes`).
+  - Mengunduh data pelamar & rekap penempatan ke **Excel (.xlsx)** serta mengisi survei kepuasan.
 
 ### 4. Petugas Registrasi (Meja Depan)
-- Memindai Kartu QR Peserta menggunakan kamera HP/laptop langsung dari browser atau pencarian manual berdasarkan NIK/Nama.
-- Menampilkan foto peserta, detail registrasi, dan indikator kesesuaian jadwal sesi kedatangan.
+- Digunakan saat mode `wajib_checkin = 1` untuk memindai Kartu QR Peserta via kamera browser atau pencarian manual NIK/Nama, menampilkan foto peserta, serta memvalidasi jadwal sesi kedatangan.
 
 ### 5. Admin Panitia & Pimpinan
-- **Dashboard Real-Time Hari-H:** Grafik dan angka pendaftar vs hadir (check-in), kehadiran per sesi, jumlah lamaran masuk, dan penempatan kerja yang diperbarui otomatis setiap 15 detik.
+- **Dashboard Real-Time Hari-H:** Grafik dan angka pendaftar, kehadiran (jika `wajib_checkin = 1`), jumlah lamaran masuk, dan penempatan kerja yang diperbarui otomatis setiap 15 detik.
 - **Rekap Penempatan & Laporan Komprehensif:** Statistik pelamar per perusahaan/jabatan, demografi (gender, kelompok usia, pendidikan, Kabupaten/Kota domisili, disabilitas), tingkat penempatan kerja, dan evaluasi survei kepuasan.
 - **Export Laporan:** Unduh rekapitulasi **Excel (.xlsx)** dan cetak **Laporan Resmi Berkop Polres Pasuruan (PDF)**.
 - **Pengelolaan Lengkap:** Kelola event, sesi, perusahaan/booth, data pencari kerja (reset password, aktif/nonaktif akun, export Excel), akun internal (Admin, Petugas, Pimpinan), kuesioner survei, serta pengaturan kop instansi & **Antrean Email SMTP** (`email_queue`).
@@ -52,6 +58,18 @@ Dibangun menggunakan **CodeIgniter 4**, **MySQL**, dan **Bootstrap 5** dengan al
 | Generator QR Code | `chillerlan/php-qrcode` |
 | Generator PDF | `dompdf/dompdf` |
 | Generator Excel | `phpoffice/phpspreadsheet` |
+
+---
+
+## Aset & Struktur Publik
+
+Aset branding resmi Polres Pasuruan & sinergitas UPT BLK Pasuruan sudah terpasang di folder `public/`:
+- `public/favicon.png` & `public/favicon.ico` — Favicon tab browser (Logo Jogo Omah Pasuruan).
+- `public/logo-white.png` — Logo header homepage & header sidebar panel (`64px`).
+- `public/logo-login.png` — Logo halaman Login & Lupa Kata Sandi.
+- `public/logo-blk.png` — Logo sinergitas UPT BLK Pasuruan pada footer homepage.
+
+*(Folder `/tests/` dan `/docs/` sudah di-ignore di `.gitignore` agar repository tetap ringkas.)*
 
 ---
 
@@ -92,25 +110,38 @@ Dibangun menggunakan **CodeIgniter 4**, **MySQL**, dan **Bootstrap 5** dengan al
    php spark key:generate
    ```
 4. **Buat Database & Jalankan Migrasi:**
-   Buat database `poliran` di MySQL, kemudian jalankan:
+   Buat database `poliran` di MySQL, kemudian jalankan semua migrasi (termasuk kolom `wajib_checkin`):
    ```bash
-   php spark migrate
+   php spark migrate --all
+   ```
+   *(Jika memperbarui database hosting lama via phpMyAdmin tanpa SSH, jalankan:)*
+   ```sql
+   ALTER TABLE events ADD COLUMN wajib_checkin TINYINT(1) NOT NULL DEFAULT 1 AFTER lamaran_dibuka;
    ```
 5. **Isi Data Awal Bersih (`PoliranSeeder`):**
    Menambahkan pengaturan instansi **Polres Pasuruan** dan 1 akun **Admin** awal (tanpa data dummy transaksi):
    ```bash
    php spark db:seed PoliranSeeder
    ```
-   *(Opsional — hanya untuk pengujian lokal)* Setelah membuat minimal 1 event aktif melalui panel Admin, Anda dapat mengisi **3 perusahaan dummy beserta 3 lowongan per perusahaan** (total 9 lowongan):
-   ```bash
-   php spark db:seed DummyPerusahaanLowonganSeeder
-   ```
-6. **Jalankan Aplikasi:**
-   - Melalui XAMPP: buka `http://localhost/poliran/`
-   - Atau melalui server bawaan CI4: `php spark serve`
-   - Pada hosting produksi: arahkan **Document Root** domain ke folder `public/`, sesuaikan `app.baseURL`, `Cookie::$path = '/'`, dan ubah `CI_ENVIRONMENT = production`.
+6. **(Opsional — Khusus Uji Coba Lokal) Seeder Data Dummy:**
+   - **3 perusahaan × 3 lowongan** (jalankan setelah membuat minimal 1 event aktif di panel Admin):
+     ```bash
+     php spark db:seed DummyPerusahaanLowonganSeeder
+     ```
+   - **2 pencaker baru** (belum melengkapi profil & link PDF):
+     ```bash
+     php spark db:seed DummyPencakerBaruSeeder
+     ```
+   - **2 pencaker profil lengkap** (sudah lengkap profil & link PDF, belum daftar event):
+     ```bash
+     php spark db:seed DummyPencakerLengkapSeeder
+     ```
+7. **Jalankan Aplikasi:**
+   - Lokal XAMPP: `http://localhost/poliran/`
+   - Server bawaan CI4: `php spark serve`
+   - Hosting produksi: arahkan **Document Root** domain ke folder `public/`, sesuaikan `app.baseURL` ke domain HTTPS, pastikan `writable/session/` *writable*, dan ubah `CI_ENVIRONMENT = production`.
 
-> **Catatan Isolasi Session Lokal:** Konfigurasi cookie & session aplikasi ini menggunakan `poliran_session`, `poliran_csrf`, dan prefix `poliran_` dengan `path = '/'` sehingga tetap terisolasi dari proyek CodeIgniter 4 lain di `localhost` sekaligus langsung berjalan di subdomain/domain produksi tanpa ubah path cookie.
+> **Catatan Cookie & Reverse Proxy:** Aplikasi menggunakan `poliran_session`, `poliran_csrf`, dan prefix `poliran_` dengan `Cookie::$path = '/'` sehingga tetap terisolasi dari proyek CI4 lain di `localhost` sekaligus langsung bekerja di subdomain/domain produksi (`https://poliran.uptblkpasuruan.com/`). Deteksi HTTPS di `Config\App` juga sudah mendukung header reverse proxy (`HTTP_X_FORWARDED_PROTO` dan port `443`).
 
 ---
 
@@ -123,24 +154,26 @@ Dibangun menggunakan **CodeIgniter 4**, **MySQL**, dan **Bootstrap 5** dengan al
 
 *(Akun **Petugas Registrasi** dan **Pimpinan** dapat ditambahkan langsung oleh Admin melalui menu **Akun Petugas/Pimpinan**.)*
 
-### Akun Perusahaan Dummy Opsional (`DummyPerusahaanLowonganSeeder`)
-| Perusahaan | Booth | Email Login | Password |
+### Akun Dummy Uji Coba (Opsional)
+| Kategori | Nama | Email Login | Password Default Seeder |
 |---|---|---|---|
-| **PT Mitra Industri Nusantara** (3 lowongan) | `A-01` | `hrd@mitraindustri.co.id` | `Perusahaan123!` |
-| **PT Karya Pangan Sejahtera Tbk** (3 lowongan) | `A-02` | `rekrutmen@karyapangan.co.id` | `Perusahaan123!` |
-| **PT Sinergi Logistik & Teknologi** (3 lowongan) | `A-03` | `karir@sinergilogistik.co.id` | `Perusahaan123!` |
+| Perusahaan (`A-01`) | PT Mitra Industri Nusantara | `hrd@mitraindustri.co.id` | `Perusahaan123!` |
+| Perusahaan (`A-02`) | PT Karya Pangan Sejahtera Tbk | `rekrutmen@karyapangan.co.id` | `Perusahaan123!` |
+| Perusahaan (`A-03`) | PT Sinergi Logistik & Teknologi | `karir@sinergilogistik.co.id` | `Perusahaan123!` |
+| Pencaker (Profil belum lengkap) | Andi Pratama | `andi.pratama@example.com` | `123456` |
+| Pencaker (Profil belum lengkap) | Siti Nurhaliza | `siti.nurhaliza@example.com` | `123456` |
+| Pencaker (Profil lengkap, belum daftar event) | Budi Hermawan | `budi.hermawan@example.com` | `123456` |
+| Pencaker (Profil lengkap, belum daftar event) | Rina Kartika | `rina.kartika@example.com` | `123456` |
 
 ---
 
 ## Checklist Sebelum Go-Live / Produksi
-1. Ganti aset logo bawaan dengan logo resmi **Polres Pasuruan** di:
-   - `public/logo.png`
-   - `public/logo-white.png`
-   - `public/favicon.ico`
+1. Pastikan seluruh migrasi database (termasuk kolom `wajib_checkin` pada tabel `events`) sudah diterapkan di database hosting.
 2. Perbarui nama pimpinan, NRP/NIP, alamat, dan kredensial **SMTP Email** melalui panel **Admin → Pengaturan & SMTP**.
-3. Ganti password akun Admin bawaan (`admin@polrespasuruan.id`).
-4. Hapus atau nonaktifkan data perusahaan dummy jika sudah siap menggunakan data asli.
-5. Ubah `CI_ENVIRONMENT = production` di `.env` serta pastikan **HTTPS** aktif di domain produksi.
+3. Atur mode event di **Admin → Kelola Event** (termasuk saklar **Wajib Check-in Sebelum Melamar** dan **Aktifkan Sesi Kedatangan**).
+4. Ganti password akun Admin bawaan (`admin@polrespasuruan.id`).
+5. Hapus atau nonaktifkan seluruh akun dummy uji coba sebelum pendaftaran resmi dibuka.
+6. Set `CI_ENVIRONMENT = production` di `.env` dan pastikan **HTTPS** aktif.
 
 ---
 
